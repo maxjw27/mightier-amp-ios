@@ -24,6 +24,19 @@ jobs:
       - name: Build iOS
         run: flutter build ipa --release --no-codesign
 
+      - name: Package unsigned IPA
+        shell: bash
+        run: |
+          APP_PATH="$(find build/ios/archive -type d -path '*/Products/Applications/*.app' -print -quit)"
+          if [ -z "$APP_PATH" ]; then
+            echo "Keine App im Xcode-Archiv gefunden"
+            exit 1
+          fi
+          mkdir -p build/ios/ipa/Payload
+          ditto "$APP_PATH" build/ios/ipa/Payload/Runner.app
+          cd build/ios/ipa
+          zip -r MightierAmp.ipa Payload
+
       - name: Upload IPA
         uses: actions/upload-artifact@v4
         with:
